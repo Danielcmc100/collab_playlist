@@ -1,1 +1,26 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"collab-setlists","appId":"1:416239174563:android:afb138b0c5ef3fc99e5016","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"collab-setlists","configurations":{"android":"1:416239174563:android:afb138b0c5ef3fc99e5016","web":"1:416239174563:web:6fd041b9a101d1549e5016"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "collab-setlists",
+          "appId": "1:416239174563:android:afb138b0c5ef3fc99e5016",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/core/firebase/firebase_options.dart": {
+          "projectId": "collab-setlists",
+          "configurations": {
+            "android": "1:416239174563:android:afb138b0c5ef3fc99e5016",
+            "web": "1:416239174563:web:6fd041b9a101d1549e5016"
+          }
+        }
+      }
+    }
+  }
+}

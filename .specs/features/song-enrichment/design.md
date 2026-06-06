@@ -8,17 +8,11 @@ Adiciona um **serviço de rede** (HTTP) e um campo `coverUrl` no modelo.
 
 ```
 AddSongForm (UI)
-  ├─ busca por nome ─┐
-  │                  ▼
-  │           MetadataService.searchByName(q)  ──HTTP──▶ iTunes Search API
-  │                  │ List<TrackMetadata>
-  │   pick ◀─────────┘ → preenche controllers + _coverUrl
-  │
-  └─ colar link + "Buscar dados" ─┐
-                                  ▼
-              MetadataService.enrichFromLink(url) ──HTTP──▶ Spotify/YouTube oEmbed
-                                  │ TrackMetadata?
-                  preenche ◀──────┘
+  └─ busca por nome ─┐
+                     ▼
+              MetadataService.searchByName(q)  ──HTTP──▶ iTunes Search API
+                     │ List<TrackMetadata>
+      pick + save ◀──┘ → SongRepository.add(...) → fecha bottom sheet
 
 SongRepository.add(..., coverUrl)  ──▶ Firestore  ──stream──▶  SongsList (mostra capa)
 ```
@@ -85,13 +79,10 @@ Aceitar `String? coverUrl` e repassar ao `Song`. Demais métodos inalterados.
 
 ### 6. `AddSongForm` — alteração (maior peça de UI)
 
-- Novo campo "Buscar música" no topo + botão/disparo → chama `searchByName`; mostra lista de
-  resultados (capa miniatura + título + artista). Tocar → preenche controllers + `_coverUrl` +
-  `_linkController`.
-- Campo Link ganha botão "Buscar dados" → `enrichFromLink`; preenche título/capa (e artista se vazio).
-- Estado novo: `String? _coverUrl`, `bool _searching`, `List<TrackMetadata> _results`.
-- `_submit` passa `coverUrl: _coverUrl` pro repositório; limpa no reset.
-- Autofill não trava edição manual (controllers continuam editáveis).
+- Exibe somente o campo "Buscar música" e resultados com capa, título e artista.
+- Tocar em um resultado chama `SongRepository.add` imediatamente e fecha o bottom sheet.
+- Não expõe campos manuais, gênero, link ou botão "Adicionar".
+- O bottom sheet usa `SafeArea` para não ficar sob a barra de navegação Android.
 
 ### 7. `SongsList` — alteração
 

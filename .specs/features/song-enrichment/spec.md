@@ -7,15 +7,14 @@
 
 ## Problem Statement
 
-Hoje o membro digita título, artista e gênero na mão e cola um link opcional. Tedioso e
-sujeito a erro. Queremos que, a partir de **um nome de música** OU de **um link colado**,
-o app preencha automaticamente **título**, **artista** e **capa** — reduzindo o atrito de
-adicionar música e deixando a setlist visualmente rica (capa em cada item).
+O membro busca pelo nome da música, escolhe um resultado e volta imediatamente para a
+playlist. O resultado escolhido fornece **título**, **artista**, **capa** e **link**,
+reduzindo o fluxo de adição a duas ações.
 
 ## Goals
 
 - [x] Buscar por nome → escolher resultado → título + artista + capa + link preenchidos.
-- [x] Colar link (Spotify/YouTube) → enriquecer com título + capa (artista quando disponível).
+- [x] Selecionar resultado → salvar imediatamente e voltar para a playlist.
 - [x] Cada música na lista mostra a **capa** (fallback para ícone do provider quando não houver).
 - [x] Zero segredos no app, zero Cloud Function (100% client-side).
 
@@ -28,6 +27,8 @@ adicionar música e deixando a setlist visualmente rica (capa em cada item).
 | Cache/persistência de resultados de busca | Busca é efêmera; só o escolhido é salvo |
 | Upload/hospedagem própria de capa | Guardamos só a **URL** da capa (CDN da fonte) |
 | Letras | Milestone posterior |
+| Adição manual / gênero na adição | Fluxo atual oferece somente busca por nome |
+| Enriquecimento por link na UI | Removido do fluxo atual por decisão do usuário |
 
 ## Fontes de Dados (verificadas 2026-06-06)
 
@@ -53,31 +54,18 @@ em um para preencher título, artista, capa e link automaticamente.
 
 1. WHEN o membro digita ≥2 caracteres no campo de busca e dispara a busca THEN system SHALL
    consultar a iTunes Search API e exibir até 15 resultados (capa + título + artista).
-2. WHEN o membro toca em um resultado THEN system SHALL preencher `title`, `artist`, `coverUrl`
-   e `link` (Apple Music `trackViewUrl`) no formulário; gênero permanece manual.
-3. WHEN a busca não retorna nada THEN system SHALL exibir estado "nenhum resultado" sem bloquear
-   o preenchimento manual.
-4. WHEN a busca falha (rede) THEN system SHALL avisar e permitir preenchimento manual.
+2. WHEN o membro toca em um resultado THEN system SHALL persistir `title`, `artist`, `coverUrl`
+   e `link` (Apple Music `trackViewUrl`) e fechar o bottom sheet.
+3. WHEN a busca não retorna nada THEN system SHALL exibir estado "nenhum resultado".
+4. WHEN a busca falha (rede) THEN system SHALL avisar sem quebrar a tela.
 
 **Independent Test**: Digitar "tempo perdido", tocar no resultado da Legião Urbana → form preenchido com capa.
 
 ---
 
-### P1: Colar link e enriquecer ⭐
+### Superseded: Colar link e enriquecer
 
-**User Story**: Como membro, quero colar um link do Spotify/YouTube e que o app puxe título e
-capa (e artista quando der), mantendo o link colado.
-
-**Acceptance Criteria**:
-
-1. WHEN o membro cola uma URL Spotify e submete/sai do campo THEN system SHALL chamar o oEmbed
-   do Spotify e preencher `title` + `coverUrl` (artista fica como estava / vazio).
-2. WHEN a URL é YouTube THEN system SHALL preencher `title` (cru) + `coverUrl` e usar `author_name`
-   como `artist` apenas se o campo artista estiver vazio.
-3. WHEN a URL é de outro provider THEN system SHALL não enriquecer e manter o link como hoje.
-4. WHEN o enriquecimento falha THEN system SHALL manter silenciosamente o que o usuário já digitou.
-
-**Independent Test**: Colar link Spotify de "Mr. Brightside", acionar → título e capa aparecem.
+O serviço oEmbed continua disponível internamente, mas este fluxo não é mais exposto na UI.
 
 ---
 
@@ -114,8 +102,8 @@ capa (e artista quando der), mantendo o link colado.
 | Requirement ID | Story | Status |
 | --- | --- | --- |
 | SENR-01 | Buscar por nome (iTunes) | Complete |
-| SENR-02 | Selecionar resultado → autofill | Complete |
-| SENR-03 | Enriquecer por link (oEmbed Spotify/YouTube) | Complete |
+| SENR-02 | Selecionar resultado → salvar e fechar | Complete |
+| SENR-03 | Enriquecer por link (oEmbed Spotify/YouTube) | Superseded na UI |
 | SENR-04 | Capa na lista (com fallback) | Complete |
 | SENR-05 | Campo `coverUrl` no modelo + persistência | Complete |
 
@@ -125,7 +113,6 @@ capa (e artista quando der), mantendo o link colado.
 
 ## Success Criteria
 
-- [x] Buscar nome → escolher → título+artista+capa+link preenchidos.
-- [x] Colar link Spotify/YouTube → título+capa preenchidos.
+- [x] Buscar nome → escolher → música salva e playlist reaberta.
 - [x] Itens da lista mostram capa, com fallback para ícone.
 - [x] Sem segredos, sem Cloud Function; `flutter analyze` limpo; testes verdes.

@@ -38,3 +38,12 @@ spec/design onde houver conflito:
   link (blur), sem botão "Buscar dados". (Substitui o botão no design §6/T9.)
 - **Gray area 5 — Fonte da busca por nome**: confirmada **iTunes Search** (keyless).
   YouTube Music exigiria API key → quebra "sem segredos" → fica como ideia deferida.
+
+## Refinamento 2026-06-06 — Busca única e adição imediata
+
+Decisão do usuário: deixar **apenas "Buscar música"**. Ao selecionar um resultado, a
+música é persistida imediatamente e o bottom sheet fecha, retornando à playlist.
+
+Este refinamento substitui os fluxos de preenchimento manual, escolha de gênero,
+enriquecimento por link na UI e botão "Adicionar". A integração oEmbed permanece no
+serviço, mas não é exposta no fluxo atual.

@@ -15,6 +15,7 @@ void main() {
         artist: 'Queen',
         genre: 'rock',
         link: 'https://open.spotify.com/track/abc',
+        coverUrl: 'https://example.com/cover.jpg',
         provider: SongProvider.spotify,
         addedBy: const SongAuthor(
           uid: 'user1',
@@ -40,6 +41,7 @@ void main() {
       expect(restored.artist, original.artist);
       expect(restored.genre, original.genre);
       expect(restored.link, original.link);
+      expect(restored.coverUrl, original.coverUrl);
       expect(restored.provider, SongProvider.spotify);
       expect(restored.addedBy, original.addedBy);
       expect(restored.order, 1.5);
@@ -48,38 +50,41 @@ void main() {
       expect(restored, original);
     });
 
-    test('order armazenado como int e lido como double; provider/link nulos',
-        () async {
-      final firestore = FakeFirebaseFirestore();
-      final createdAt = DateTime(2026, 1, 1);
+    test(
+      'order armazenado como int e lido como double; provider/link nulos',
+      () async {
+        final firestore = FakeFirebaseFirestore();
+        final createdAt = DateTime(2026, 1, 1);
 
-      final collection = firestore
-          .collection('playlists')
-          .doc('playlist1')
-          .collection('songs');
+        final collection = firestore
+            .collection('playlists')
+            .doc('playlist1')
+            .collection('songs');
 
-      // Simula documento legado: order inteiro, provider ausente, link null.
-      await collection.doc('legacy').set(<String, dynamic>{
-        'title': 'No Link Song',
-        'artist': null,
-        'genre': 'pop',
-        'link': null,
-        'addedBy': <String, dynamic>{'uid': 'user2'},
-        'order': 3, // int
-        'createdAt': Timestamp.fromDate(createdAt),
-      });
+        // Simula documento legado: order inteiro, provider ausente, link null.
+        await collection.doc('legacy').set(<String, dynamic>{
+          'title': 'No Link Song',
+          'artist': null,
+          'genre': 'pop',
+          'link': null,
+          'addedBy': <String, dynamic>{'uid': 'user2'},
+          'order': 3, // int
+          'createdAt': Timestamp.fromDate(createdAt),
+        });
 
-      final snap = await collection.doc('legacy').get();
-      final song = Song.fromFirestore(snap);
+        final snap = await collection.doc('legacy').get();
+        final song = Song.fromFirestore(snap);
 
-      expect(song.order, 3.0);
-      expect(song.order, isA<double>());
-      expect(song.link, isNull);
-      expect(song.artist, isNull);
-      expect(song.provider, SongProvider.other);
-      expect(song.addedBy, const SongAuthor(uid: 'user2'));
-      expect(song.createdAt, createdAt);
-    });
+        expect(song.order, 3.0);
+        expect(song.order, isA<double>());
+        expect(song.link, isNull);
+        expect(song.coverUrl, isNull);
+        expect(song.artist, isNull);
+        expect(song.provider, SongProvider.other);
+        expect(song.addedBy, const SongAuthor(uid: 'user2'));
+        expect(song.createdAt, createdAt);
+      },
+    );
 
     test('provider desconhecido faz fallback para other', () {
       expect(SongProvider.fromValue('tidal'), SongProvider.other);
@@ -91,16 +96,16 @@ void main() {
 
   group('Song equality', () {
     Song build() => Song(
-          id: 'a',
-          title: 'T',
-          artist: 'A',
-          genre: 'rock',
-          link: null,
-          provider: SongProvider.other,
-          addedBy: const SongAuthor(uid: 'u'),
-          order: 1.0,
-          createdAt: DateTime(2026),
-        );
+      id: 'a',
+      title: 'T',
+      artist: 'A',
+      genre: 'rock',
+      link: null,
+      provider: SongProvider.other,
+      addedBy: const SongAuthor(uid: 'u'),
+      order: 1.0,
+      createdAt: DateTime(2026),
+    );
 
     test('songs iguais sao == e tem mesmo hashCode', () {
       final a = build();
@@ -112,6 +117,14 @@ void main() {
     test('songs diferentes nao sao ==', () {
       final a = build();
       final b = a.copyWith(title: 'Outro');
+      expect(a, isNot(b));
+    });
+
+    test('coverUrl participa de copyWith e igualdade', () {
+      final a = build();
+      final b = a.copyWith(coverUrl: 'https://example.com/cover.jpg');
+
+      expect(b.coverUrl, 'https://example.com/cover.jpg');
       expect(a, isNot(b));
     });
   });

@@ -25,21 +25,17 @@ enum SongProvider {
 
 /// Autor que adicionou a musica.
 class SongAuthor {
-  const SongAuthor({
-    required this.uid,
-    this.name,
-    this.photoUrl,
-  });
+  const SongAuthor({required this.uid, this.name, this.photoUrl});
 
   final String uid;
   final String? name;
   final String? photoUrl;
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'uid': uid,
-        'name': name,
-        'photo': photoUrl,
-      };
+    'uid': uid,
+    'name': name,
+    'photo': photoUrl,
+  };
 
   factory SongAuthor.fromMap(Map<String, dynamic>? map) {
     final data = map ?? const <String, dynamic>{};
@@ -73,6 +69,7 @@ class Song {
     this.artist,
     required this.genre,
     this.link,
+    this.coverUrl,
     required this.provider,
     required this.addedBy,
     required this.order,
@@ -84,6 +81,9 @@ class Song {
   final String? artist;
   final String genre;
   final String? link;
+
+  /// URL da capa (CDN externa), quando enriquecida. Docs antigos = `null`.
+  final String? coverUrl;
   final SongProvider provider;
   final SongAuthor addedBy;
   final double order;
@@ -95,6 +95,7 @@ class Song {
     String? artist,
     String? genre,
     String? link,
+    String? coverUrl,
     SongProvider? provider,
     SongAuthor? addedBy,
     double? order,
@@ -106,6 +107,7 @@ class Song {
       artist: artist ?? this.artist,
       genre: genre ?? this.genre,
       link: link ?? this.link,
+      coverUrl: coverUrl ?? this.coverUrl,
       provider: provider ?? this.provider,
       addedBy: addedBy ?? this.addedBy,
       order: order ?? this.order,
@@ -131,6 +133,7 @@ class Song {
       artist: data['artist'] as String?,
       genre: (data['genre'] as String?) ?? '',
       link: data['link'] as String?,
+      coverUrl: data['coverUrl'] as String?,
       provider: SongProvider.fromValue(data['provider']),
       addedBy: SongAuthor.fromMap(data['addedBy'] as Map<String, dynamic>?),
       order: order,
@@ -140,15 +143,16 @@ class Song {
 
   /// Serializa para Firestore. Exclui o [id] (que e o id do documento).
   Map<String, dynamic> toFirestore() => <String, dynamic>{
-        'title': title,
-        'artist': artist,
-        'genre': genre,
-        'link': link,
-        'provider': provider.toValue(),
-        'addedBy': addedBy.toMap(),
-        'order': order,
-        'createdAt': Timestamp.fromDate(createdAt),
-      };
+    'title': title,
+    'artist': artist,
+    'genre': genre,
+    'link': link,
+    'coverUrl': coverUrl,
+    'provider': provider.toValue(),
+    'addedBy': addedBy.toMap(),
+    'order': order,
+    'createdAt': Timestamp.fromDate(createdAt),
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -160,6 +164,7 @@ class Song {
           artist == other.artist &&
           genre == other.genre &&
           link == other.link &&
+          coverUrl == other.coverUrl &&
           provider == other.provider &&
           addedBy == other.addedBy &&
           order == other.order &&
@@ -167,14 +172,15 @@ class Song {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        title,
-        artist,
-        genre,
-        link,
-        provider,
-        addedBy,
-        order,
-        createdAt,
-      );
+    id,
+    title,
+    artist,
+    genre,
+    link,
+    coverUrl,
+    provider,
+    addedBy,
+    order,
+    createdAt,
+  );
 }

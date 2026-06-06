@@ -17,10 +17,8 @@ void main() {
   late SongRepository repository;
 
   // Referencia crua (sem converter) para inspecionar os dados gravados.
-  CollectionReference<Map<String, dynamic>> rawSongsRef() => firestore
-      .collection('playlists')
-      .doc(playlistId)
-      .collection('songs');
+  CollectionReference<Map<String, dynamic>> rawSongsRef() =>
+      firestore.collection('playlists').doc(playlistId).collection('songs');
 
   setUp(() {
     firestore = FakeFirebaseFirestore();
@@ -33,6 +31,7 @@ void main() {
       title: 'Song A',
       genre: 'rock',
       link: 'https://open.spotify.com/track/123',
+      coverUrl: 'https://example.com/cover.jpg',
       by: user,
     );
 
@@ -42,6 +41,7 @@ void main() {
     final data = snapshot.docs.first.data();
     expect(data['title'], 'Song A');
     expect(data['provider'], SongProvider.spotify.toValue());
+    expect(data['coverUrl'], 'https://example.com/cover.jpg');
 
     final addedBy = data['addedBy'] as Map<String, dynamic>;
     expect(addedBy['uid'], user.uid);
@@ -64,8 +64,9 @@ void main() {
     );
 
     final snapshot = await rawSongsRef().orderBy('order').get();
-    final orders =
-        snapshot.docs.map((d) => (d.data()['order'] as num).toDouble()).toList();
+    final orders = snapshot.docs
+        .map((d) => (d.data()['order'] as num).toDouble())
+        .toList();
 
     expect(orders, hasLength(2));
     expect(orders[1], greaterThan(orders[0]));

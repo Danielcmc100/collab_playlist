@@ -9,7 +9,7 @@ import '../domain/song.dart';
 /// Subcolecao: `playlists/{playlistId}/songs/{songId}`.
 class SongRepository {
   SongRepository({FirebaseFirestore? firestore})
-      : firestore = firestore ?? FirebaseFirestore.instance;
+    : firestore = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore firestore;
 
@@ -27,9 +27,10 @@ class SongRepository {
 
   /// Emite a lista de musicas ordenada por `order` a cada mudanca.
   Stream<List<Song>> watchSongs(String playlistId) {
-    return _songsRef(playlistId).orderBy('order').snapshots().map(
-          (snapshot) => snapshot.docs.map((doc) => doc.data()).toList(),
-        );
+    return _songsRef(playlistId)
+        .orderBy('order')
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
   }
 
   /// Adiciona uma musica calculando provider e order automaticamente.
@@ -39,6 +40,7 @@ class SongRepository {
     String? artist,
     required String genre,
     String? link,
+    String? coverUrl,
     required AppUser by,
   }) async {
     final ref = _songsRef(playlistId);
@@ -47,10 +49,13 @@ class SongRepository {
     final provider = SongProvider.fromValue(providerFromUrl(link));
 
     // Calcula a nova order com gap de 1000 para insercoes futuras baratas.
-    final lastSnapshot =
-        await ref.orderBy('order', descending: true).limit(1).get();
-    final lastOrder =
-        lastSnapshot.docs.isEmpty ? null : lastSnapshot.docs.first.data().order;
+    final lastSnapshot = await ref
+        .orderBy('order', descending: true)
+        .limit(1)
+        .get();
+    final lastOrder = lastSnapshot.docs.isEmpty
+        ? null
+        : lastSnapshot.docs.first.data().order;
     final newOrder = (lastOrder ?? 0) + 1000;
 
     final song = Song(
@@ -59,12 +64,9 @@ class SongRepository {
       artist: artist,
       genre: genre,
       link: link,
+      coverUrl: coverUrl,
       provider: provider,
-      addedBy: SongAuthor(
-        uid: by.uid,
-        name: by.name,
-        photoUrl: by.photoUrl,
-      ),
+      addedBy: SongAuthor(uid: by.uid, name: by.name, photoUrl: by.photoUrl),
       order: newOrder,
       createdAt: DateTime.now(),
     );

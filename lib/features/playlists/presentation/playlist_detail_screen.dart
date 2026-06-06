@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/application/auth_providers.dart';
+import '../../songs/presentation/add_song_form.dart';
+import '../../songs/presentation/songs_list.dart';
 import '../application/playlist_providers.dart';
 import '../domain/playlist.dart';
 
@@ -48,7 +50,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
                 isOwner: isOwner,
               ),
               const SizedBox(height: 24),
-              _songsSection(),
+              _songsSection(context),
               const SizedBox(height: 24),
               _buildActions(
                 context,
@@ -64,11 +66,45 @@ class PlaylistDetailScreen extends ConsumerWidget {
     );
   }
 
-  /// Ponto de extensao da UI de musicas.
-  ///
-  // ORCHESTRATOR: embed SongsList + AddSongForm here
-  Widget _songsSection() {
-    return const _SongsSectionPlaceholder();
+  /// Secao de musicas da setlist: titulo, botao de adicionar e a lista ao vivo.
+  Widget _songsSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Musicas', style: Theme.of(context).textTheme.titleMedium),
+            TextButton.icon(
+              icon: const Icon(Icons.add),
+              label: const Text('Adicionar'),
+              onPressed: () => _openAddSong(context),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SongsList(playlistId: playlistId),
+      ],
+    );
+  }
+
+  /// Abre o formulario de adicionar musica em um bottom sheet.
+  Future<void> _openAddSong(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+          left: 16,
+          right: 16,
+          top: 16,
+        ),
+        child: SingleChildScrollView(
+          child: AddSongForm(playlistId: playlistId),
+        ),
+      ),
+    );
   }
 
   List<Widget> _buildMembers(
@@ -292,14 +328,3 @@ class _UnavailableScaffold extends StatelessWidget {
   }
 }
 
-/// Placeholder do ponto de extensao da UI de musicas.
-///
-// ORCHESTRATOR: embed SongsList + AddSongForm here
-class _SongsSectionPlaceholder extends StatelessWidget {
-  const _SongsSectionPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox.shrink();
-  }
-}

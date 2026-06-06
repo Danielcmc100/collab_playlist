@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/application/auth_providers.dart';
 import '../application/playlist_providers.dart';
+import 'join_dialog.dart';
 
 /// Tela inicial: lista as setlists do usuario e permite criar novas.
 class PlaylistsScreen extends ConsumerWidget {
@@ -14,7 +15,16 @@ class PlaylistsScreen extends ConsumerWidget {
     final playlistsAsync = ref.watch(myPlaylistsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Minhas Setlists')),
+      appBar: AppBar(
+        title: const Text('Minhas Setlists'),
+        actions: [
+          IconButton(
+            tooltip: 'Entrar por codigo',
+            icon: const Icon(Icons.group_add),
+            onPressed: () => showJoinByCodeDialog(context),
+          ),
+        ],
+      ),
       body: playlistsAsync.when(
         data: (playlists) {
           if (playlists.isEmpty) {

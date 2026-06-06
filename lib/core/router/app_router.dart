@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/application/auth_providers.dart';
 import '../../features/auth/domain/app_user.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/playlists/presentation/playlist_detail_screen.dart';
+import '../../features/playlists/presentation/playlists_screen.dart';
 
 /// App router shell. Routes: /login, / (home), /playlist/:id.
 ///
@@ -34,13 +36,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/',
         name: 'home',
-        builder: (context, state) => const _Placeholder(label: 'Playlists'),
+        builder: (context, state) => const PlaylistsScreen(),
       ),
       GoRoute(
         path: '/playlist/:id',
         name: 'playlist',
         builder: (context, state) =>
-            _Placeholder(label: 'Playlist ${state.pathParameters['id']}'),
+            PlaylistDetailScreen(playlistId: state.pathParameters['id']!),
       ),
     ],
   );
@@ -99,20 +101,6 @@ class _Splash extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       body: Center(child: CircularProgressIndicator()),
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(label)),
-      body: Center(child: Text(label)),
     );
   }
 }

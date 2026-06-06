@@ -31,8 +31,9 @@ void main() {
   Widget buildSubject(AppUser currentUser) {
     return ProviderScope(
       overrides: [
-        playlistProvider(playlistId)
-            .overrideWith((ref) => Stream.value(playlistFixture)),
+        playlistProvider(
+          playlistId,
+        ).overrideWith((ref) => Stream.value(playlistFixture)),
         authStateProvider.overrideWith((ref) => Stream.value(currentUser)),
       ],
       child: const MaterialApp(
@@ -41,30 +42,44 @@ void main() {
     );
   }
 
-  testWidgets(
-    'owner sees member names and the delete button',
-    (tester) async {
-      await tester.pumpWidget(buildSubject(ownerUser));
-      await tester.pumpAndSettle();
+  testWidgets('owner sees member names and the delete button', (tester) async {
+    await tester.pumpWidget(buildSubject(ownerUser));
+    await tester.pumpAndSettle();
 
-      expect(find.text('Alice Dona'), findsOneWidget);
-      expect(find.text('Bob Membro'), findsOneWidget);
-      expect(find.text('Excluir setlist'), findsOneWidget);
-      // Dono nao tem botao de sair.
-      expect(find.text('Sair da setlist'), findsNothing);
-    },
-  );
+    expect(find.text('Alice Dona'), findsOneWidget);
+    expect(find.text('Bob Membro'), findsOneWidget);
+    expect(find.text('Excluir setlist'), findsOneWidget);
+    // Dono nao tem botao de sair.
+    expect(find.text('Sair da setlist'), findsNothing);
+  });
 
-  testWidgets(
-    'non-owner member sees leave button and no delete button',
-    (tester) async {
-      await tester.pumpWidget(buildSubject(memberUser));
-      await tester.pumpAndSettle();
+  testWidgets('non-owner member sees leave button and no delete button', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildSubject(memberUser));
+    await tester.pumpAndSettle();
 
-      expect(find.text('Excluir setlist'), findsNothing);
-      expect(find.text('Sair da setlist'), findsOneWidget);
-      // Nomes ainda renderizam.
-      expect(find.text('Bob Membro'), findsOneWidget);
-    },
-  );
+    expect(find.text('Excluir setlist'), findsNothing);
+    expect(find.text('Sair da setlist'), findsOneWidget);
+    // Nomes ainda renderizam.
+    expect(find.text('Bob Membro'), findsOneWidget);
+  });
+
+  testWidgets('add song bottom sheet respects device safe area', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildSubject(ownerUser));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(TextButton, 'Adicionar'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(SafeArea),
+      ),
+      findsOneWidget,
+    );
+  });
 }

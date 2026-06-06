@@ -23,9 +23,8 @@ class PlaylistDetailScreen extends ConsumerWidget {
     final playlistAsync = ref.watch(playlistProvider(playlistId));
 
     return playlistAsync.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, stackTrace) => _UnavailableScaffold(),
       data: (playlist) {
         final currentUid = ref.watch(authStateProvider).value?.uid;
@@ -38,10 +37,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
             children: [
               _InviteCodeHeader(code: playlist.code),
               const SizedBox(height: 24),
-              Text(
-                'Membros',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text('Membros', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
               ..._buildMembers(
                 context,
@@ -96,12 +92,13 @@ class PlaylistDetailScreen extends ConsumerWidget {
       builder: (sheetContext) => Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
-          left: 16,
-          right: 16,
-          top: 16,
         ),
-        child: SingleChildScrollView(
-          child: AddSongForm(playlistId: playlistId),
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          child: SingleChildScrollView(
+            child: AddSongForm(playlistId: playlistId),
+          ),
         ),
       ),
     );
@@ -123,10 +120,9 @@ class PlaylistDetailScreen extends ConsumerWidget {
         isOwner: memberIsOwner,
         // Dono pode remover outros membros (nunca a si mesmo).
         onRemove: (isOwner && !memberIsOwner)
-            ? () => ref.read(playlistRepositoryProvider).removeMember(
-                  playlistId: playlistId,
-                  uid: uid,
-                )
+            ? () => ref
+                  .read(playlistRepositoryProvider)
+                  .removeMember(playlistId: playlistId, uid: uid)
             : null,
       );
     }).toList();
@@ -161,10 +157,9 @@ class PlaylistDetailScreen extends ConsumerWidget {
         child: OutlinedButton.icon(
           icon: const Icon(Icons.exit_to_app),
           label: const Text('Sair da setlist'),
-          onPressed: () => ref.read(playlistRepositoryProvider).leave(
-                playlistId: playlistId,
-                uid: currentUid,
-              ),
+          onPressed: () => ref
+              .read(playlistRepositoryProvider)
+              .leave(playlistId: playlistId, uid: currentUid),
         ),
       );
     }
@@ -177,9 +172,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Excluir setlist'),
-        content: const Text(
-          'Tem certeza? Esta acao nao pode ser desfeita.',
-        ),
+        content: const Text('Tem certeza? Esta acao nao pode ser desfeita.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -221,10 +214,7 @@ class _InviteCodeHeader extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    code,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
+                  Text(code, style: Theme.of(context).textTheme.headlineSmall),
                 ],
               ),
             ),
@@ -234,9 +224,9 @@ class _InviteCodeHeader extends StatelessWidget {
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: code));
                 if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Codigo copiado')),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Codigo copiado')));
               },
             ),
           ],
@@ -327,4 +317,3 @@ class _UnavailableScaffold extends StatelessWidget {
     );
   }
 }
-

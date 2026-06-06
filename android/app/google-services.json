@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "416239174563",
+    "project_id": "collab-setlists",
+    "storage_bucket": "collab-setlists.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:416239174563:android:afb138b0c5ef3fc99e5016",
+        "android_client_info": {
+          "package_name": "com.example.collab_playlist"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "416239174563-u7445vtunl6skcdeacd4qq5a19o1urh5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJi0eOUowyF_CNm1PiVVa2py-KSfXZzdQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "416239174563-u7445vtunl6skcdeacd4qq5a19o1urh5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -12,6 +12,7 @@
 - **2026-06-05** Songs: gênero = lista fixa + "Outro"; drag-drop pra reordenar; duplicata permitida; link só abre app externo (sem player).
 - **2026-06-06 REVERSÃO PARCIAL** da decisão "sem busca/API" (2026-06-05): feature `song-enrichment` adiciona preenchimento automático de título/artista/capa **sem backend/sem segredos**. Fontes: **iTunes Search API** (busca por nome, público, CORS ok) + **oEmbed** Spotify/YouTube (link colado). Decisão usuário: link OU nome; sem Cloud Function. Player/OAuth seguem fora. Ver `.specs/features/song-enrichment/`.
 - **2026-06-06 Song Enrichment UX simplificada:** tela de adição oferece apenas busca por nome; selecionar resultado salva imediatamente e fecha o bottom sheet. Manual/link/gênero/botão Adicionar removidos da UI.
+- **2026-06-06 Navegação mobile:** corpos de todas as telas respeitam `SafeArea`; telas com `AppBar` usam `top: false`. Detalhe da playlist sempre exibe botão explícito "Voltar" para `/`, inclusive em acesso direto/loading/erro.
 
 ## Blockers
 

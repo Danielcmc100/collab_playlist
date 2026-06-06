@@ -18,6 +18,23 @@ Playlist _fixture(String id, String name, String code) {
 }
 
 void main() {
+  testWidgets('conteudo respeita a area segura do dispositivo', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          myPlaylistsProvider.overrideWith((ref) => Stream.value(<Playlist>[])),
+        ],
+        child: const MaterialApp(home: PlaylistsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    final safeArea = scaffold.body! as SafeArea;
+    expect(safeArea.top, isFalse);
+    expect(safeArea.bottom, isTrue);
+  });
+
   testWidgets('renders both playlist names from AsyncData', (tester) async {
     final playlists = [
       _fixture('p1', 'Show Acustico', 'ABC123'),
@@ -42,8 +59,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          myPlaylistsProvider
-              .overrideWith((ref) => Stream.value(<Playlist>[])),
+          myPlaylistsProvider.overrideWith((ref) => Stream.value(<Playlist>[])),
         ],
         child: const MaterialApp(home: PlaylistsScreen()),
       ),
@@ -53,13 +69,13 @@ void main() {
     expect(find.text('Nenhuma setlist ainda'), findsOneWidget);
   });
 
-  testWidgets('create dialog shows validation error on blank name',
-      (tester) async {
+  testWidgets('create dialog shows validation error on blank name', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          myPlaylistsProvider
-              .overrideWith((ref) => Stream.value(<Playlist>[])),
+          myPlaylistsProvider.overrideWith((ref) => Stream.value(<Playlist>[])),
         ],
         child: const MaterialApp(home: PlaylistsScreen()),
       ),

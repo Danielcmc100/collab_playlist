@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../auth/application/auth_providers.dart';
 import '../../songs/presentation/add_song_form.dart';
@@ -23,42 +24,61 @@ class PlaylistDetailScreen extends ConsumerWidget {
     final playlistAsync = ref.watch(playlistProvider(playlistId));
 
     return playlistAsync.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => Scaffold(
+        appBar: _appBar(context),
+        body: const SafeArea(
+          top: false,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ),
       error: (error, stackTrace) => _UnavailableScaffold(),
       data: (playlist) {
         final currentUid = ref.watch(authStateProvider).value?.uid;
         final isOwner = currentUid != null && currentUid == playlist.ownerId;
 
         return Scaffold(
-          appBar: AppBar(title: Text(playlist.name)),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              _InviteCodeHeader(code: playlist.code),
-              const SizedBox(height: 24),
-              Text('Membros', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              ..._buildMembers(
-                context,
-                ref,
-                playlist: playlist,
-                isOwner: isOwner,
-              ),
-              const SizedBox(height: 24),
-              _songsSection(context),
-              const SizedBox(height: 24),
-              _buildActions(
-                context,
-                ref,
-                playlist: playlist,
-                isOwner: isOwner,
-                currentUid: currentUid,
-              ),
-            ],
+          appBar: _appBar(context, title: playlist.name),
+          body: SafeArea(
+            top: false,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _InviteCodeHeader(code: playlist.code),
+                const SizedBox(height: 24),
+                Text('Membros', style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                ..._buildMembers(
+                  context,
+                  ref,
+                  playlist: playlist,
+                  isOwner: isOwner,
+                ),
+                const SizedBox(height: 24),
+                _songsSection(context),
+                const SizedBox(height: 24),
+                _buildActions(
+                  context,
+                  ref,
+                  playlist: playlist,
+                  isOwner: isOwner,
+                  currentUid: currentUid,
+                ),
+              ],
+            ),
           ),
         );
       },
+    );
+  }
+
+  AppBar _appBar(BuildContext context, {String? title}) {
+    return AppBar(
+      leading: IconButton(
+        tooltip: 'Voltar',
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => context.go('/'),
+      ),
+      title: title == null ? null : Text(title),
     );
   }
 
@@ -296,22 +316,24 @@ class _UnavailableScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.error_outline, size: 48),
-            const SizedBox(height: 12),
-            const Text('Setlist indisponivel'),
-            const SizedBox(height: 12),
-            // Deixa espaco para navegacao de volta; se houver rota anterior.
-            if (Navigator.of(context).canPop())
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Voltar'),
-              ),
-          ],
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Voltar',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/'),
+        ),
+      ),
+      body: const SafeArea(
+        top: false,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.error_outline, size: 48),
+              SizedBox(height: 12),
+              Text('Setlist indisponivel'),
+            ],
+          ),
         ),
       ),
     );

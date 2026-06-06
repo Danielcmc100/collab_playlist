@@ -53,6 +53,19 @@ void main() {
     expect(find.text('Sair da setlist'), findsNothing);
   });
 
+  testWidgets('shows explicit back button and protects body safe area', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildSubject(ownerUser));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Voltar'), findsOneWidget);
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    final safeArea = scaffold.body! as SafeArea;
+    expect(safeArea.top, isFalse);
+    expect(safeArea.bottom, isTrue);
+  });
+
   testWidgets('non-owner member sees leave button and no delete button', (
     tester,
   ) async {

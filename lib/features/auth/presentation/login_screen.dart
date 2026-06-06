@@ -21,9 +21,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Falha ao entrar. Tente novamente.'),
-        ),
+        const SnackBar(content: Text('Falha ao entrar. Tente novamente.')),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -33,14 +31,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: _loading
-            ? const CircularProgressIndicator()
-            : ElevatedButton.icon(
-                onPressed: _signIn,
-                icon: const Icon(Icons.login),
-                label: const Text('Entrar com Google'),
-              ),
+      body: SafeArea(
+        child: Center(
+          child: _loading
+              ? const CircularProgressIndicator()
+              : ElevatedButton.icon(
+                  onPressed: _signIn,
+                  icon: const Icon(Icons.login),
+                  label: const Text('Entrar com Google'),
+                ),
+        ),
       ),
     );
   }

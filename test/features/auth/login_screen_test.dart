@@ -18,6 +18,20 @@ Widget _wrap(AuthRepository repo) {
 }
 
 void main() {
+  testWidgets('conteudo respeita a area segura do dispositivo', (tester) async {
+    final repo = _MockAuthRepository();
+
+    await tester.pumpWidget(_wrap(repo));
+
+    expect(
+      find.descendant(
+        of: find.byType(Scaffold),
+        matching: find.byType(SafeArea),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('toca no botao dispara signInWithGoogle', (tester) async {
     final repo = _MockAuthRepository();
     when(() => repo.signInWithGoogle()).thenAnswer((_) async {});

@@ -25,30 +25,33 @@ class PlaylistsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: playlistsAsync.when(
-        data: (playlists) {
-          if (playlists.isEmpty) {
-            return const _EmptyState();
-          }
-          return ListView.builder(
-            itemCount: playlists.length,
-            itemBuilder: (context, index) {
-              final playlist = playlists[index];
-              return ListTile(
-                title: Text(playlist.name),
-                subtitle: Text('Codigo: ${playlist.code}'),
-                onTap: () => context.go('/playlist/${playlist.id}'),
-              );
-            },
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => const Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
-              'Nao foi possivel carregar suas setlists. Tente novamente.',
-              textAlign: TextAlign.center,
+      body: SafeArea(
+        top: false,
+        child: playlistsAsync.when(
+          data: (playlists) {
+            if (playlists.isEmpty) {
+              return const _EmptyState();
+            }
+            return ListView.builder(
+              itemCount: playlists.length,
+              itemBuilder: (context, index) {
+                final playlist = playlists[index];
+                return ListTile(
+                  title: Text(playlist.name),
+                  subtitle: Text('Codigo: ${playlist.code}'),
+                  onTap: () => context.go('/playlist/${playlist.id}'),
+                );
+              },
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) => const Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Nao foi possivel carregar suas setlists. Tente novamente.',
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
         ),
@@ -160,10 +163,7 @@ class _CreatePlaylistDialogState extends ConsumerState<_CreatePlaylistDialog> {
       content: TextField(
         controller: _controller,
         autofocus: true,
-        decoration: InputDecoration(
-          labelText: 'Nome',
-          errorText: _errorText,
-        ),
+        decoration: InputDecoration(labelText: 'Nome', errorText: _errorText),
         onChanged: (_) {
           if (_errorText != null) {
             setState(() => _errorText = null);

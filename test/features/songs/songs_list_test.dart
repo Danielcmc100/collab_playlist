@@ -15,6 +15,7 @@ Song _song({
   String? artist,
   String? authorName,
   double order = 0,
+  String? coverUrl,
 }) {
   return Song(
     id: id,
@@ -22,6 +23,7 @@ Song _song({
     artist: artist,
     genre: 'rock',
     link: null,
+    coverUrl: coverUrl,
     provider: SongProvider.other,
     addedBy: SongAuthor(uid: 'u-$id', name: authorName),
     order: order,
@@ -38,17 +40,20 @@ void main() {
 
   setUp(() {
     repo = _FakeRepo();
-    when(() => repo.remove(
-          playlistId: any(named: 'playlistId'),
-          songId: any(named: 'songId'),
-        )).thenAnswer((_) async {});
+    when(
+      () => repo.remove(
+        playlistId: any(named: 'playlistId'),
+        songId: any(named: 'songId'),
+      ),
+    ).thenAnswer((_) async {});
   });
 
   Widget harness() {
     return ProviderScope(
       overrides: [
-        songsProvider('p1')
-            .overrideWith((ref) => Stream.value([song1, song2, song3])),
+        songsProvider(
+          'p1',
+        ).overrideWith((ref) => Stream.value([song1, song2, song3])),
         songRepositoryProvider.overrideWith((ref) => repo),
       ],
       child: const MaterialApp(
@@ -78,5 +83,28 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => repo.remove(playlistId: 'p1', songId: 's1')).called(1);
+  });
+
+  testWidgets('renders network cover when song has coverUrl', (tester) async {
+    final covered = _song(
+      id: 'covered',
+      title: 'Com capa',
+      coverUrl: 'https://example.com/cover.jpg',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          songsProvider('p1').overrideWith((ref) => Stream.value([covered])),
+          songRepositoryProvider.overrideWith((ref) => repo),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: SongsList(playlistId: 'p1')),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(Image), findsOneWidget);
   });
 }

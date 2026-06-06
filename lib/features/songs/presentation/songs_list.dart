@@ -30,19 +30,11 @@ class SongsList extends ConsumerWidget {
   Future<void> _openLink(Song song) async {
     final link = song.link;
     if (link == null) return;
-    await launchUrl(
-      Uri.parse(link),
-      mode: LaunchMode.externalApplication,
-    );
+    await launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication);
   }
 
   /// Calcula a nova `order` da musica movida com base nos novos vizinhos.
-  void _onReorder(
-    WidgetRef ref,
-    List<Song> songs,
-    int oldIndex,
-    int newIndex,
-  ) {
+  void _onReorder(WidgetRef ref, List<Song> songs, int oldIndex, int newIndex) {
     // Quirk do ReorderableListView: ao mover para baixo, newIndex vem com +1.
     var targetIndex = newIndex;
     if (oldIndex < targetIndex) {
@@ -68,7 +60,9 @@ class SongsList extends ConsumerWidget {
       newOrder = (prev.order + next.order) / 2;
     }
 
-    ref.read(songRepositoryProvider).reorder(
+    ref
+        .read(songRepositoryProvider)
+        .reorder(
           playlistId: playlistId,
           songId: movedSong.id,
           newOrder: newOrder,
@@ -113,7 +107,10 @@ class SongsList extends ConsumerWidget {
 
             return ListTile(
               key: ValueKey(song.id),
-              leading: Icon(_providerIcon(song.provider)),
+              leading: _SongCover(
+                coverUrl: song.coverUrl,
+                fallbackIcon: _providerIcon(song.provider),
+              ),
               title: Text(song.title),
               subtitle: Text(subtitle),
               onTap: song.link != null ? () => _openLink(song) : null,
@@ -123,10 +120,9 @@ class SongsList extends ConsumerWidget {
                   IconButton(
                     icon: const Icon(Icons.delete_outline),
                     tooltip: 'Remover',
-                    onPressed: () => ref.read(songRepositoryProvider).remove(
-                          playlistId: playlistId,
-                          songId: song.id,
-                        ),
+                    onPressed: () => ref
+                        .read(songRepositoryProvider)
+                        .remove(playlistId: playlistId, songId: song.id),
                   ),
                   ReorderableDragStartListener(
                     index: index,
@@ -138,6 +134,31 @@ class SongsList extends ConsumerWidget {
           },
         );
       },
+    );
+  }
+}
+
+class _SongCover extends StatelessWidget {
+  const _SongCover({required this.coverUrl, required this.fallbackIcon});
+
+  final String? coverUrl;
+  final IconData fallbackIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = coverUrl;
+    if (url == null || url.isEmpty) return Icon(fallbackIcon);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: Image.network(
+        url,
+        width: 40,
+        height: 40,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) =>
+            SizedBox.square(dimension: 40, child: Icon(fallbackIcon)),
+      ),
     );
   }
 }

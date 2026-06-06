@@ -15,6 +15,8 @@
 
 - ~~Google Sign-In no Linux desktop~~ **RESOLVIDO 2026-06-05:** Firestore e google_sign_in NÃO suportam Linux nativo. Dev surface no Linux = **Web (Chrome)**. Plataformas = `android,web`. Auth split: Android `google_sign_in`+credential, Web `signInWithPopup`. Ver ARCHITECTURE.md.
 - Regra de `update` do Firestore no v1 usa `isMember()` (permissivo) — endurecer em M2 pra membro comum não adulterar memberIds. Mapeado em PLST-06.
+- **2026-06-06 APK debug build bloqueado por AMBIENTE** (não código): NDK 28.2.13676358 não instalado e `sdkmanager` ausente → licença não aceita. Plugins Firebase puxam NDK. Ação do usuário: instalar NDK + aceitar licença via Android Studio SDK Manager (ou `sdkmanager --licenses`). `flutter build web` compila OK.
+- **2026-06-06 Deploy das regras Firestore pendente**: `firestore.rules`/`firestore.indexes.json` escritos e referenciados em `firebase.json`, mas `firebase deploy --only firestore` ainda não rodado (precisa login firebase CLI). Passo manual.
 
 ## Lessons
 
@@ -22,10 +24,12 @@
 
 ## Todos
 
-- Planejamento M1 completo: specs(3) + ARCHITECTURE + TESTING + M1-TASKS(23) + docs/FIREBASE_SETUP.md.
-- Host: Flutter 3.41.7 ✅, Dart 3.11.5 ✅, firebase CLI ❌, flutterfire CLI ❌.
-- **AGUARDANDO USUÁRIO:** rodar guia `docs/FIREBASE_SETUP.md` (instalar CLIs, login, criar projeto Firebase, habilitar Auth+Firestore). Anotar Project ID.
-- Retomar: usuário diz "retoma Execute do T1" → T1 (flutter create) → T2 (flutterfire configure com Project ID) → T3...
+- **2026-06-06 M1 EXECUTADO (T1–T22) via sub-agents em ondas paralelas.** 23 tasks: código completo, `flutter analyze` limpo, **71 testes verdes**, `flutter build web` OK. Commits atômicos por task. Versões resolvidas: google_sign_in 7.2.0, firebase_auth 6.5.2, cloud_firestore 6.5.0, flutter_riverpod 3.3.1, go_router 17.3.0.
+- **Pendente (passos manuais do usuário):**
+  1. Instalar Android NDK + aceitar licença (ver Blockers) → `flutter build apk --debug`.
+  2. `firebase deploy --only firestore` pra publicar regras/índices.
+  3. **T23 E2E ao vivo**: 2 janelas Chrome / 2 contas Google → criar playlist, entrar por código, add/reorder/remove música → confirmar sync <2s. Requer Firebase deployado + login Google real.
+- Firebase já configurado: projeto `collab-setlists`, `firebase_options.dart` (android+web), `google-services.json` presentes.
 
 ## Deferred Ideas
 

@@ -48,7 +48,7 @@ void main() {
         authStateProvider.overrideWith((ref) => Stream.value(user)),
       ],
     );
-    final sub = container.listen(myPlaylistsProvider, (_, __) {});
+    final sub = container.listen(myPlaylistsProvider, (_, _) {});
     addTearDown(sub.close);
 
     final result = await container.read(myPlaylistsProvider.future);
@@ -72,7 +72,7 @@ void main() {
         authStateProvider.overrideWith((ref) => Stream.value(user)),
       ],
     );
-    final sub = container.listen(playlistProvider(id), (_, __) {});
+    final sub = container.listen(playlistProvider(id), (_, _) {});
     addTearDown(sub.close);
 
     final result = await container.read(playlistProvider(id).future);
@@ -95,7 +95,7 @@ void main() {
         authStateProvider.overrideWith((ref) => Stream<AppUser?>.value(null)),
       ],
     );
-    final sub = container.listen(myPlaylistsProvider, (_, __) {});
+    final sub = container.listen(myPlaylistsProvider, (_, _) {});
     addTearDown(sub.close);
 
     final result = await container.read(myPlaylistsProvider.future);

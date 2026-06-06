@@ -34,6 +34,16 @@ class PlaylistRepository {
             toFirestore: (playlist, _) => playlist.toFirestore(),
           );
 
+  /// Colecao de lookup `codes/{code}` -> `{playlistId}`.
+  ///
+  /// Desacopla a busca por codigo de convite da regra de privacidade da
+  /// playlist: qualquer usuario logado pode resolver um codigo para um
+  /// `playlistId` sem precisar ler o doc da playlist (do qual ainda nao e
+  /// membro). Tambem habilita a checagem de unicidade via `get` por id em vez
+  /// de uma query na colecao inteira (que a regra `isMember()` bloquearia).
+  CollectionReference<Map<String, dynamic>> get _codes =>
+      firestore.collection('codes');
+
   /// Observa as playlists das quais [uid] e membro.
   Stream<List<Playlist>> watchMyPlaylists(String uid) {
     return _collection
@@ -49,30 +59,27 @@ class PlaylistRepository {
 
   /// Cria uma playlist com um codigo de convite unico.
   ///
-  /// O [owner] vira o primeiro membro. Gera um codigo, verifica colisao via
-  /// query e tenta de novo se preciso.
+  /// O [owner] vira o primeiro membro. Gera um codigo e verifica colisao
+  /// fazendo `get` no doc `codes/{code}` (leitura permitida a qualquer logado).
+  /// Grava a playlist e o doc de lookup atomicamente num `WriteBatch`.
   ///
-  /// NOTA M2: idealmente a verificacao de unicidade do codigo seria feita em
-  /// `runTransaction` para evitar corrida; porem o `fake_cloud_firestore` tem
-  /// suporte limitado a transacao/query-dentro-de-transacao. Para v1 (baixo
-  /// volume) o loop query-check-retry e aceitavel e testavel. Endurecer em M2.
+  /// NOTA M2: a checagem de unicidade + escrita ideal seria um `runTransaction`
+  /// para eliminar a corrida; o `fake_cloud_firestore` tem suporte limitado a
+  /// transacao, entao para v1 (baixo volume) o loop get-check + batch e
+  /// aceitavel e testavel. Endurecer em M2.
   Future<Playlist> create({
     required String name,
     required AppUser owner,
   }) async {
-    final rawCollection = firestore.collection('playlists');
-
-    // Gera codigo unico: regenera em caso de colisao.
+    // Gera codigo unico: regenera enquanto o doc codes/{code} existir.
     var code = generateInviteCode();
-    while (true) {
-      final existing =
-          await rawCollection.where('code', isEqualTo: code).limit(1).get();
-      if (existing.docs.isEmpty) break;
+    while ((await _codes.doc(code).get()).exists) {
       code = generateInviteCode();
     }
 
+    final playlistRef = _collection.doc(); // id auto-gerado.
     final playlist = Playlist(
-      id: '', // substituido pelo id real apos o add.
+      id: playlistRef.id,
       name: name,
       ownerId: owner.uid,
       code: code,
@@ -86,8 +93,12 @@ class PlaylistRepository {
       createdAt: DateTime.now(),
     );
 
-    final ref = await _collection.add(playlist);
-    return playlist.copyWith(id: ref.id);
+    final batch = firestore.batch();
+    batch.set(playlistRef, playlist);
+    batch.set(_codes.doc(code), <String, dynamic>{'playlistId': playlistRef.id});
+    await batch.commit();
+
+    return playlist;
   }
 
   /// Adiciona [user] a playlist correspondente a [code].
@@ -98,39 +109,27 @@ class PlaylistRepository {
     required String code,
     required AppUser user,
   }) async {
-    final rawCollection = firestore.collection('playlists');
-    final result =
-        await rawCollection.where('code', isEqualTo: code).limit(1).get();
-
-    if (result.docs.isEmpty) {
+    // Resolve o codigo via lookup (sem ler a playlist, da qual ainda nao e
+    // membro). Codigo inexistente -> erro tratavel.
+    final codeDoc = await _codes.doc(code.trim().toUpperCase()).get();
+    if (!codeDoc.exists) {
       throw const InvalidInviteCodeException();
     }
 
-    final docRef = result.docs.first.reference;
-    final data = result.docs.first.data();
+    final playlistId = codeDoc.data()!['playlistId'] as String;
 
-    final memberIds = (data['memberIds'] as List<dynamic>?)
-            ?.map((e) => e as String)
-            .toList() ??
-        <String>[];
-
-    // Idempotente: ja e membro -> no-op.
-    if (memberIds.contains(user.uid)) return;
-
-    // Read-modify-write do mapa members para compatibilidade com o fake
-    // (atualizacao por campo pontilhado `members.<uid>` nem sempre e suportada).
-    final members = <String, dynamic>{
-      ...?(data['members'] as Map<String, dynamic>?),
-    };
-    members[user.uid] = <String, dynamic>{
-      'name': user.name ?? '',
-      'photo': user.photoUrl,
-    };
-
-    await docRef.update(<String, dynamic>{
-      'memberIds': FieldValue.arrayUnion(<String>[user.uid]),
-      'members': members,
-    });
+    // Adiciona o proprio uid sem ler o doc: arrayUnion e idempotente e o campo
+    // pontilhado members.<uid> escreve so a propria entrada. A regra de
+    // seguranca permite que um logado se adicione (ver firestore.rules).
+    await firestore.collection('playlists').doc(playlistId).update(
+      <String, dynamic>{
+        'memberIds': FieldValue.arrayUnion(<String>[user.uid]),
+        'members.${user.uid}': <String, dynamic>{
+          'name': user.name ?? '',
+          'photo': user.photoUrl,
+        },
+      },
+    );
   }
 
   /// Remove [uid] da playlist [playlistId] (usuario saindo).
@@ -161,9 +160,12 @@ class PlaylistRepository {
     );
   }
 
-  /// Deleta a playlist [playlistId] e todos os docs da subcolecao `songs`.
+  /// Deleta a playlist [playlistId], os docs da subcolecao `songs` e o doc de
+  /// lookup `codes/{code}`.
   Future<void> delete(String playlistId) async {
     final docRef = firestore.collection('playlists').doc(playlistId);
+    final snap = await docRef.get(); // dono e membro -> leitura permitida.
+    final code = snap.data()?['code'] as String?;
     final songs = await docRef.collection('songs').get();
 
     final batch = firestore.batch();
@@ -171,6 +173,9 @@ class PlaylistRepository {
       batch.delete(song.reference);
     }
     batch.delete(docRef);
+    if (code != null) {
+      batch.delete(_codes.doc(code));
+    }
     await batch.commit();
   }
 }

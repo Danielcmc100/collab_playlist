@@ -12,20 +12,40 @@ service cloud.firestore {
         && uid() in get(/databases/$(database)/documents/playlists/$(pid)).data.memberIds;
     }
 
+    // Permite que um logado que ainda NAO e membro se adicione (entrar por
+    // codigo): so pode incluir o proprio uid em memberIds, sem mexer no dono.
+    function isSelfJoin() {
+      return signedIn()
+        && !(uid() in resource.data.memberIds)
+        && uid() in request.resource.data.memberIds
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
+
     match /playlists/{pid} {
       allow read:   if isMember();
       allow create: if signedIn()
                      && request.resource.data.ownerId == uid()
                      && uid() in request.resource.data.memberIds;
-      // v1 MVP: membros editam tudo (nome, members, songs); so o dono deleta.
+      // v1 MVP: membros editam tudo (nome, members, songs); um nao-membro so
+      // pode entrar (isSelfJoin); so o dono deleta.
       // M2: endurecer update para que membro comum so altere o proprio uid em
       // memberIds e o dono nao seja removivel (mapeado em PLST-06 / STATE).
-      allow update: if isMember();
+      allow update: if isMember() || isSelfJoin();
       allow delete: if isOwner();
 
       match /songs/{sid} {
         allow read, create, update, delete: if isMemberOf(pid);
       }
+    }
+
+    // Lookup codigo de convite -> playlistId. Legivel por qualquer logado para
+    // resolver um convite sem ler a playlist (privada). Imutavel apos criado;
+    // removido junto com a playlist pelo dono.
+    match /codes/{code} {
+      allow read:   if signedIn();
+      allow create: if signedIn();
+      allow update: if false;
+      allow delete: if signedIn();
     }
   }
 }

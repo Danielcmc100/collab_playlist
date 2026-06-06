@@ -10,6 +10,7 @@
 - **2026-06-05** Plataforma alvo = Android; Linux desktop só pra dev/teste.
 - **2026-06-05** Playlists: membros editam tudo, só dono deleta; convite por código curto perpétuo; membro sai / dono expulsa (dono não sai no v1).
 - **2026-06-05** Songs: gênero = lista fixa + "Outro"; drag-drop pra reordenar; duplicata permitida; link só abre app externo (sem player).
+- **2026-06-06 REVERSÃO PARCIAL** da decisão "sem busca/API" (2026-06-05): feature `song-enrichment` adiciona preenchimento automático de título/artista/capa **sem backend/sem segredos**. Fontes: **iTunes Search API** (busca por nome, público, CORS ok) + **oEmbed** Spotify/YouTube (link colado). Decisão usuário: link OU nome; sem Cloud Function. Player/OAuth seguem fora. Ver `.specs/features/song-enrichment/`.
 
 ## Blockers
 
@@ -24,6 +25,8 @@
 
 ## Todos
 
+- **2026-06-06 Song Enrichment concluído (T1–T12):** busca por nome via iTunes,
+  enriquecimento por link via oEmbed, persistência/exibição de capa e testes.
 - **2026-06-06 M1 EXECUTADO (T1–T22) via sub-agents em ondas paralelas.** 23 tasks: código completo, `flutter analyze` limpo, **71 testes verdes**, `flutter build web` OK. Commits atômicos por task. Versões resolvidas: google_sign_in 7.2.0, firebase_auth 6.5.2, cloud_firestore 6.5.0, flutter_riverpod 3.3.1, go_router 17.3.0.
 - **Pendente (passos manuais do usuário):**
   1. Instalar Android NDK + aceitar licença (ver Blockers) → `flutter build apk --debug`.
@@ -33,7 +36,7 @@
 
 ## Deferred Ideas
 
-- Busca/integração API Spotify, letras via Genius, player embutido, reações/votos, Web+iOS. (ver ROADMAP Future Considerations)
+- Spotify Web API/OAuth, letras via Genius, player embutido, reações/votos, Web+iOS. (ver ROADMAP Future Considerations)
 
 ## Preferences
 

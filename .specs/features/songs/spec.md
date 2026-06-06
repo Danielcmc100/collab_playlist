@@ -15,7 +15,7 @@
 | Feature | Reason |
 | --- | --- |
 | Player / preview de áudio | Decisão: links abrem app externo |
-| Busca via API Spotify | Decisão: dados manuais + link colado |
+| Spotify Web API / OAuth | Exige segredo + backend; enriquecimento client-side está em `song-enrichment` |
 | Letras | Milestone M2 |
 | Bloqueio de duplicatas | Decisão: duplicata é permitida |
 | Votos/reações | Future Considerations |

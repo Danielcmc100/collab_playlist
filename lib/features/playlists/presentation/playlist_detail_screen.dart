@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/utils/invite_link.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../songs/presentation/add_song_form.dart';
 import '../../songs/presentation/songs_list.dart';
@@ -247,6 +248,19 @@ class _InviteCodeHeader extends StatelessWidget {
                 ScaffoldMessenger.of(
                   context,
                 ).showSnackBar(const SnackBar(content: Text('Codigo copiado')));
+              },
+            ),
+            IconButton(
+              tooltip: 'Copiar link de convite',
+              icon: const Icon(Icons.link),
+              onPressed: () async {
+                await Clipboard.setData(
+                  ClipboardData(text: buildInviteLink(code)),
+                );
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Link copiado')));
               },
             ),
           ],

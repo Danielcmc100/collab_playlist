@@ -49,6 +49,7 @@ void main() {
     expect(find.text('Alice Dona'), findsOneWidget);
     expect(find.text('Bob Membro'), findsOneWidget);
     expect(find.text('Excluir setlist'), findsOneWidget);
+    expect(find.byTooltip('Copiar link de convite'), findsOneWidget);
     // Dono nao tem botao de sair.
     expect(find.text('Sair da setlist'), findsNothing);
   });

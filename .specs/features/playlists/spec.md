@@ -17,8 +17,8 @@ Amigos precisam de um espaço compartilhado pra montar setlists juntos. Hoje nã
 | Músicas dentro da playlist | Feature separada (Real-time Songs) |
 | Letras | Milestone M2 |
 | Papéis admin intermediários | Decisão: todos membros editam tudo; só dono deleta |
-| Link / deep-link de convite | Decisão: convite é código curto perpétuo |
 | Expirar/revogar código | Código é perpétuo no v1 (regenerável = futuro) |
+| Compartilhamento nativo direto | No v1 o app copia o link; o membro escolhe onde enviar |
 
 ---
 
@@ -74,6 +74,23 @@ Amigos precisam de um espaço compartilhado pra montar setlists juntos. Hoje nã
 
 ---
 
+### P1: Entrar via link ⭐ MVP
+
+**User Story**: Como membro, quero copiar um link de convite para enviar a outras pessoas, para que elas entrem na playlist sem digitar o código.
+
+**Why P1**: Reduz atrito no principal fluxo colaborativo e cumpre o convite por link previsto no escopo do projeto.
+
+**Acceptance Criteria**:
+
+1. WHEN um membro copia o link de convite THEN system SHALL copiar uma URL canônica contendo o código perpétuo da playlist.
+2. WHEN uma pessoa autenticada abre um link válido THEN system SHALL adicioná-la como membro e abrir a playlist.
+3. WHEN uma pessoa deslogada abre um link válido THEN system SHALL preservar o convite durante o login e concluir a entrada após autenticação.
+4. WHEN uma pessoa abre um link inválido THEN system SHALL mostrar erro e permitir voltar à lista de playlists.
+
+**Independent Test**: Copiar o link da playlist de A, abri-lo com a conta B e ver B entrar e abrir a playlist.
+
+---
+
 ### P2: Ver detalhe e membros
 
 **User Story**: Como membro, quero abrir a playlist e ver nome, código de convite e lista de membros.
@@ -126,10 +143,11 @@ Amigos precisam de um espaço compartilhado pra montar setlists juntos. Hoje nã
 | PLST-04 | P2: Ver detalhe e membros | - | Pending |
 | PLST-05 | P2: Sair / expulsar / deletar | - | Pending |
 | PLST-06 | Regras de segurança Firestore (membros) | - | Pending |
+| PLST-07 | P1: Entrar via link | Execute | Verified |
 
 **ID format:** `PLST-NN`
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
-**Coverage:** 6 total, 0 mapeados a tasks ⚠️ (Design/Tasks pendentes)
+**Coverage:** 7 total, 0 mapeados a tasks ⚠️ (Design/Tasks pendentes)
 
 ---
 

@@ -59,10 +59,12 @@ void main() {
   test('joinByCode adds a new member', () async {
     final playlist = await repository.create(name: 'Pop', owner: owner);
 
-    await repository.joinByCode(code: playlist.code, user: joiner);
+    final joinedPlaylistId =
+        await repository.joinByCode(code: playlist.code, user: joiner);
 
     final stored =
         await firestore.collection('playlists').doc(playlist.id).get();
+    expect(joinedPlaylistId, playlist.id);
     final data = stored.data()!;
     expect(
       (data['memberIds'] as List).contains(joiner.uid),

@@ -2,12 +2,19 @@ import 'package:collab_playlist/features/songs/application/song_providers.dart';
 import 'package:collab_playlist/features/songs/data/song_repository.dart';
 import 'package:collab_playlist/features/songs/domain/song.dart';
 import 'package:collab_playlist/features/songs/presentation/songs_list.dart';
+import 'package:collab_playlist/features/preferences/application/preferred_platform_providers.dart';
+import 'package:collab_playlist/features/preferences/domain/music_platform.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _FakeRepo extends Mock implements SongRepository {}
+
+class _SpotifyPreference extends PreferredPlatformNotifier {
+  @override
+  Future<MusicPlatform?> build() async => MusicPlatform.spotify;
+}
 
 Song _song({
   required String id,
@@ -106,5 +113,37 @@ void main() {
     await tester.pump();
 
     expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('opens song search in preferred platform', (tester) async {
+    Uri? launchedUri;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          songsProvider('p1').overrideWith((ref) => Stream.value([song1])),
+          songRepositoryProvider.overrideWith((ref) => repo),
+          preferredPlatformProvider.overrideWith(_SpotifyPreference.new),
+          songUrlLauncherProvider.overrideWith(
+            (ref) => (uri) async {
+              launchedUri = uri;
+              return true;
+            },
+          ),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: SongsList(playlistId: 'p1')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Primeira'));
+    await tester.pumpAndSettle();
+
+    expect(
+      launchedUri.toString(),
+      'https://open.spotify.com/search/Primeira%20A1',
+    );
   });
 }

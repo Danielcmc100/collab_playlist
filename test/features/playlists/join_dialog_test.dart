@@ -18,9 +18,7 @@ Widget _wrap(PlaylistRepository repo) {
         (ref) => Stream.value(const AppUser(uid: 'u1', name: 'A')),
       ),
     ],
-    child: const MaterialApp(
-      home: Scaffold(body: JoinByCodeDialog()),
-    ),
+    child: const MaterialApp(home: Scaffold(body: JoinByCodeDialog())),
   );
 }
 
@@ -59,15 +57,16 @@ void main() {
     ).called(1);
   });
 
-  testWidgets('codigo vazio mostra validacao e nao chama o repo',
-      (tester) async {
+  testWidgets('codigo vazio mostra validacao e nao chama o repo', (
+    tester,
+  ) async {
     final repo = _FakeRepo();
     when(
       () => repo.joinByCode(
         code: any(named: 'code'),
         user: any(named: 'user'),
       ),
-    ).thenAnswer((_) async {});
+    ).thenAnswer((_) async => 'pl1');
 
     await tester.pumpWidget(_wrap(repo));
     await tester.pump();

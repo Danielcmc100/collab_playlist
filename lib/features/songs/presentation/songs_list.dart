@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../preferences/application/preferred_platform_providers.dart';
 import '../application/song_providers.dart';
 import '../domain/song.dart';
+
+final songUrlLauncherProvider = Provider<Future<bool> Function(Uri)>((ref) {
+  return (uri) => launchUrl(uri, mode: LaunchMode.externalApplication);
+});
 
 /// Lista de musicas de uma playlist, com reordenacao e remocao.
 ///
@@ -26,11 +31,12 @@ class SongsList extends ConsumerWidget {
     }
   }
 
-  /// Abre o link da musica externamente, se houver.
-  Future<void> _openLink(Song song) async {
-    final link = song.link;
-    if (link == null) return;
-    await launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication);
+  /// Abre uma busca da musica na plataforma preferida.
+  Future<void> _openLink(WidgetRef ref, Song song) async {
+    final platform = ref.read(preferredPlatformProvider).value;
+    if (platform == null) return;
+    final uri = platform.searchUri(title: song.title, artist: song.artist);
+    await ref.read(songUrlLauncherProvider)(uri);
   }
 
   /// Calcula a nova `order` da musica movida com base nos novos vizinhos.
@@ -72,6 +78,7 @@ class SongsList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final songsAsync = ref.watch(songsProvider(playlistId));
+    final preferredPlatform = ref.watch(preferredPlatformProvider).value;
 
     return songsAsync.when(
       loading: () => const Center(
@@ -113,7 +120,9 @@ class SongsList extends ConsumerWidget {
               ),
               title: Text(song.title),
               subtitle: Text(subtitle),
-              onTap: song.link != null ? () => _openLink(song) : null,
+              onTap: preferredPlatform == null
+                  ? null
+                  : () => _openLink(ref, song),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

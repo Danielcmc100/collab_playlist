@@ -23,16 +23,17 @@ class InvalidInviteCodeException implements Exception {
 /// `FakeFirebaseFirestore`.
 class PlaylistRepository {
   PlaylistRepository({FirebaseFirestore? firestore})
-      : firestore = firestore ?? FirebaseFirestore.instance;
+    : firestore = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore firestore;
 
   /// Colecao tipada `playlists` com converter para [Playlist].
-  CollectionReference<Playlist> get _collection =>
-      firestore.collection('playlists').withConverter<Playlist>(
-            fromFirestore: (snap, _) => Playlist.fromFirestore(snap),
-            toFirestore: (playlist, _) => playlist.toFirestore(),
-          );
+  CollectionReference<Playlist> get _collection => firestore
+      .collection('playlists')
+      .withConverter<Playlist>(
+        fromFirestore: (snap, _) => Playlist.fromFirestore(snap),
+        toFirestore: (playlist, _) => playlist.toFirestore(),
+      );
 
   /// Colecao de lookup `codes/{code}` -> `{playlistId}`.
   ///
@@ -95,7 +96,9 @@ class PlaylistRepository {
 
     final batch = firestore.batch();
     batch.set(playlistRef, playlist);
-    batch.set(_codes.doc(code), <String, dynamic>{'playlistId': playlistRef.id});
+    batch.set(_codes.doc(code), <String, dynamic>{
+      'playlistId': playlistRef.id,
+    });
     await batch.commit();
 
     return playlist;
@@ -105,7 +108,7 @@ class PlaylistRepository {
   ///
   /// Lanca [InvalidInviteCodeException] se o codigo nao existir. Idempotente:
   /// se o usuario ja for membro, nao faz nada.
-  Future<void> joinByCode({
+  Future<String> joinByCode({
     required String code,
     required AppUser user,
   }) async {
@@ -130,13 +133,12 @@ class PlaylistRepository {
         },
       },
     );
+
+    return playlistId;
   }
 
   /// Remove [uid] da playlist [playlistId] (usuario saindo).
-  Future<void> leave({
-    required String playlistId,
-    required String uid,
-  }) async {
+  Future<void> leave({required String playlistId, required String uid}) async {
     await _removeMember(playlistId: playlistId, uid: uid);
   }
 
